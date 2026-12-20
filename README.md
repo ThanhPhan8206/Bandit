@@ -271,9 +271,111 @@ tr 'A-Za-z' 'N-ZA-Mn-za-m' < data.txt         # Dịch ngược toàn bộ chữ
 <br>
 
 
+### # Level 12 -> Level 13
+
+**1. Lệnh thực hiện:**<br>
+```bash
+mkdir /tmp/flag12 && cd /tmp/flag12          # Tạo thư mục tạm trong /tmp (do thư mục ~ không cho ghi)
+cp ~/data.txt .                              # Copy file hexdump vào thư mục tạm
+xxd -r data.txt f                            # Chuyển ngược hexdump về file nhị phân gốc
+
+file f                                       # Kiểm tra định dạng -> gzip
+mv f f.gz && gzip -d f.gz                    # Giải nén lớp 1 (gzip)
+
+file f                                       # Kiểm tra định dạng -> bzip2
+mv f f.bz2 && bzip2 -d f.bz2                 # Giải nén lớp 2 (bzip2)
+
+file f                                       # Kiểm tra định dạng -> gzip
+mv f f.gz && gzip -d f.gz                    # Giải nén lớp 3 (gzip)
+
+file f                                       # Kiểm tra định dạng -> POSIX tar archive
+tar -xvf f                                   # Giải nén lớp 4 (tar) -> ra data5.bin
+tar -xvf data5.bin                           # Giải nén lớp 5 (tar) -> ra data6.bin
+
+mv data6.bin data6.bz2 && bzip2 -d data6.bz2 # Giải nén lớp 6 (bzip2) -> ra data6
+tar -xvf data6                               # Giải nén lớp 7 (tar) -> ra data8.bin
+
+mv data8.bin data8.gz && gzip -d data8.gz    # Giải nén lớp 8 (gzip) -> ra data8
+cat data8                                    # Đọc file ASCII text lấy mật khẩu
+```
+
+**2. Kết quả thực thi:**<br><br>
+
+<img width="645" height="227" alt="image" src="https://github.com/user-attachments/assets/6a9a6601-57e6-491b-a337-280b2a1fdd47" />
 
 
+<br>
 
+> **💡 Note (Kiến thức mới):**
+> * **Thư mục tạm `/tmp`:** Khi thư mục hiện tại bị giới hạn quyền ghi (`Permission denied`), dùng `mkdir /tmp/<tên>` hoặc `mktemp -d` để tạo không gian làm việc riêng.
+> * **`xxd -r <file_hex> <file_out>`:** Khôi phục file nhị phân gốc từ bản in thập lục phân (hexdump).
+> * **Giải nén nhiều lớp:** Luôn dùng `file` để soi định dạng thật trước mỗi bước, đổi đúng đuôi bằng `mv` nếu cần rồi giải nén bằng `gzip -d` (`.gz`), `bzip2 -d` (`.bz2`), hoặc `tar -xvf` (`.tar`).
+> 
+> 🔑 **KEY:** `qQYQiHOBPR8zR61qxYqX45quvihF2uzk`
+
+<br>
+
+### # Level 13 -> Level 14
+
+**1. Lệnh thực hiện:**<br>
+```bash
+# Thoát khỏi bandit13 về máy Kali (do server Bandit chặn SSH từ localhost)
+exit
+
+# Tải file khóa riêng tư sshkey.private về máy Kali bằng SCP
+scp -P 2220 bandit13@bandit.labs.overthewire.org:sshkey.private .
+
+# Cấp quyền bảo mật cho file khóa (chỉ chủ sở hữu được đọc/ghi)
+chmod 600 sshkey.private
+
+# Đăng nhập thẳng vào bandit14 bằng khóa riêng tư thay cho mật khẩu
+ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220
+
+# Đọc file mật khẩu của Level 14
+cat /etc/bandit_pass/bandit14
+```
+
+**2. Kết quả thực thi:**<br><br>
+
+<img width="807" height="361" alt="image" src="https://github.com/user-attachments/assets/6987edbe-fc7d-4e45-9f27-ba4da212c978" />
+
+
+<br>
+
+> **💡 Note (Kiến thức mới):**
+> * **Lệnh `scp` (Secure Copy):** Sao chép file an toàn giữa máy cá nhân và server qua giao thức SSH. Cờ chỉ định cổng của `scp` là **`-P`** (viết hoa), khác với `-p` của `ssh`.
+> * **Lệnh `chmod 600`:** Giới hạn quyền file chỉ cho phép chủ sở hữu đọc và ghi (`-rw-------`). SSH sẽ từ chối dùng Private Key nếu quyền truy cập mở quá rộng.
+> * **Cờ `ssh -i <file_key>`:** Chỉ định file khóa riêng tư (*Identity File*) để xác thực đăng nhập không cần mật khẩu.
+> 
+> 🔑 **KEY:** `aaWecNkG4FhxJQxz07uiwzVP6bJiYS65`
+
+
+<br>
+
+### # Level 14 -> Level 15
+
+**1. Lệnh thực hiện:**<br>
+```bash
+# Mở kết nối TCP tới cổng 30000 trên localhost bằng netcat
+netcat localhost 30000
+
+# Dán mật khẩu của bandit14 (aaWecNkG4FhxJQxz07uiwzVP6bJiYS65) rồi nhấn Enter
+# Hoặc chạy gọn trong 1 dòng:
+# cat /etc/bandit_pass/bandit14 | nc localhost 30000
+```
+
+**2. Kết quả thực thi:**<br><br>
+
+<img width="542" height="140" alt="image" src="https://github.com/user-attachments/assets/ce2269d4-26d6-4789-891f-e1a6eed9b8af" />
+
+
+<br>
+
+> **💡 Note (Kiến thức mới):**
+> * **Lệnh `netcat` (viết tắt `nc`):** Công cụ mạng đa năng dùng để đọc/ghi dữ liệu qua kết nối TCP hoặc UDP trực tiếp từ terminal.
+> * **Cú pháp `netcat <host> <port>`:** Kết nối tới một dịch vụ đang lắng nghe trên máy đích (`localhost` là máy hiện tại `127.0.0.1`, cổng `30000`) để gửi dữ liệu xác thực và nhận phản hồi.
+> 
+> 🔑 **KEY:** `pbLYuZtTg4MgaqfJx8jbA9gKKGqM68A7`
 
 
 
