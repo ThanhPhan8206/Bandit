@@ -243,6 +243,33 @@ base64 -d data.txt  # Giải mã (decode) nội dung Base64 trong file data.txt 
 > 🔑 **KEY:** `pYfOY6HwUsDj5rL9UvyhU7MCmv8vN5Ro`
 
 
+<br>
+
+
+### # Level 11 -> Level 12
+
+**1. Lệnh thực hiện:**<br>
+```bash
+ls                                           # Kiểm tra danh sách file trong thư mục
+cat data.txt                                 # Đọc nội dung bị mã hóa dịch vòng ROT13
+tr 'A-Za-z' 'N-ZA-Mn-za-m' < data.txt         # Dịch ngược toàn bộ chữ cái hoa/thường theo ROT13
+```
+
+**2. Kết quả thực thi:**<br><br>
+
+<img width="475" height="90" alt="image" src="https://github.com/user-attachments/assets/a5664481-f075-44a7-ac85-4c32667b8ccb" />
+
+
+<br>
+
+> **💡 Note (Kiến thức mới):**
+> * **Mật mã ROT13:** Dịch vòng từng chữ cái trong bảng chữ cái 13 vị trí (giữ nguyên số và ký tự đặc biệt); áp dụng ROT13 hai lần sẽ trả về văn bản gốc.
+> * **Lệnh `tr` (Translate):** Ánh xạ hoặc thay thế ký tự theo cặp tập hợp (`'A-Za-z'` → `'N-ZA-Mn-za-m'`), nhận dữ liệu qua `<` (redirect từ file) hoặc `|` (pipe).
+> 
+> 🔑 **KEY:** `GROozWPO8QyN0mGrjUkID0WCYkZiQxrN`
+
+<br>
+
 
 
 
